@@ -14,64 +14,64 @@ import {
 } from "lucide-react";
 
 const questions = [
-  "Why did this account become risky?",
+  "Why was Kyle restricted?",
   "Find similar cases",
   "What changed since yesterday?",
-  "Should we allow this action?",
+  "Should we suspend this account?",
 ];
 const answers: Record<
   string,
   { intro: string; bullets: string[]; insight: string; recommendation: string }
 > = {
-  "Why did this account become risky?": {
+  "Why was Kyle restricted?": {
     intro:
-      "Marcus was previously low risk. His score moved from 18 to 87 on July 18 after three correlated events:",
+      "Kyle had no prior enforcement. His risk moved from 14 to 88 in the last 24 hours after three correlated signals:",
     bullets: [
-      "A new device fingerprint was detected.",
-      "The device matched a previously banned account.",
-      "The $8,000 withdrawal was 6.4× his normal transaction size.",
+      "Three harassment reports, all about DMs to @sienna.rose.",
+      "Hive scored five of the reported messages at 0.94 for harassment.",
+      "His device matches an account @sienna.rose blocked six days ago.",
     ],
     insight:
-      "This pattern appeared in 14 prior cases; 11 were confirmed account takeovers.",
+      "This pattern appeared in 14 prior cases; 11 escalated to a suspension within a week.",
     recommendation:
-      "Require device ownership verification before releasing the withdrawal.",
+      "Keep messaging restricted to this creator and send the reported messages to review.",
   },
   "Find similar cases": {
     intro:
-      "I found 14 decisions with the same device-change → password-reset → withdrawal sequence.",
+      "I found 14 decisions with the same block → new account → repeat reports sequence against one creator.",
     bullets: [
-      "11 were confirmed account takeovers.",
-      "2 passed step-up verification.",
+      "11 ended in suspension for harassment.",
+      "2 were reinstated after appeal.",
       "1 remains under review.",
     ],
     insight:
-      "Shared device linkage is the strongest discriminator across these cases.",
+      "A shared device with a blocked account is the strongest discriminator across these cases.",
     recommendation: "Open the linked case set and compare device identifiers.",
   },
   "What changed since yesterday?": {
     intro:
       "Two material changes affected the decision environment since yesterday:",
     bullets: [
-      "High Value Withdrawal moved from v3.3 to v3.4.",
+      "Harassment Escalation moved from v3.3 to v3.4.",
       "Internal model latency increased from 118ms to 480ms.",
     ],
     insight:
-      "The policy update raised device-linkage weight by 15%, affecting 38 decisions today.",
+      "The policy update added the blocked-linked-account condition, affecting 38 decisions today.",
     recommendation:
-      "Keep v3.4 active; monitor false-positive rate for 24 hours.",
+      "Keep v3.4 active; monitor the appeal rate on new restrictions for 24 hours.",
   },
-  "Should we allow this action?": {
+  "Should we suspend this account?": {
     intro:
-      "No—not without additional verification. Evidence is mixed, but the downside of immediate release is high.",
+      "Not yet. The evidence supports a targeted restriction, but not a full suspension.",
     bullets: [
-      "Identity history is strong.",
-      "The current device is new and linked to a blocked entity.",
-      "The withdrawal followed a recovery event by four minutes.",
+      "All reports involve one creator, so a targeted restriction protects her.",
+      "His subscriptions and activity with other creators are clean.",
+      "The device link to a blocked account raises the risk of escalation.",
     ],
     insight:
-      "The current review decision is consistent with policy v3.4 and 91% confidence.",
+      "The current restriction is consistent with policy v3.4 and 93% confidence.",
     recommendation:
-      "Hold the action and trigger device ownership verification.",
+      "Keep the restriction. Escalate to suspension if he contacts the creator from another account.",
   },
 };
 
@@ -201,7 +201,7 @@ export function Copilot() {
                   setDraft("");
                 }
               }}
-              className="grid size-8 place-items-center rounded-md bg-[#6c8cff] text-[#080a0d]"
+              className="grid size-8 place-items-center rounded-md bg-[#6c8cff] text-white"
             >
               <Send size={13} />
             </button>

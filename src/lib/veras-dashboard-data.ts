@@ -1,60 +1,75 @@
-export type DecisionType = "ALLOW" | "REVIEW" | "BLOCK";
+export type DecisionType = "ALLOW" | "REVIEW" | "RESTRICT" | "SUSPEND";
+
+export const tenant = {
+  name: "OnlyCreators",
+  initials: "OC",
+  environment: "Demo tenant",
+};
+
+export type TimelineEvent = {
+  title: string;
+  detail: string;
+  time: string;
+  state: "neutral" | "good" | "risk" | "decision";
+};
+
+export type EvidenceTone = "good" | "warn" | "bad";
 
 export const decisions = [
   {
     id: "dec_84291",
-    user: "Marcus Thompson",
-    initials: "MT",
-    action: "Withdrawal · $8,000",
-    decision: "REVIEW" as DecisionType,
-    confidence: 91,
-    reason: "Linked device + payment anomaly",
+    user: "Kyle Reyes",
+    initials: "KR",
+    action: "Messaging · DMs to creator",
+    decision: "RESTRICT" as DecisionType,
+    confidence: 93,
+    reason: "Repeat harassment reports on one creator",
     time: "2m ago",
-    risk: 87,
+    risk: 88,
   },
   {
     id: "dec_84290",
-    user: "Sarah Williams",
-    initials: "SW",
-    action: "Account creation",
+    user: "Maya Laurent",
+    initials: "ML",
+    action: "Creator application",
     decision: "ALLOW" as DecisionType,
     confidence: 98,
-    reason: "Verified identity",
+    reason: "Age and identity verified",
     time: "6m ago",
-    risk: 8,
+    risk: 7,
   },
   {
     id: "dec_84289",
-    user: "David Chen",
-    initials: "DC",
-    action: "Driver payout · $2,450",
-    decision: "BLOCK" as DecisionType,
-    confidence: 95,
-    reason: "Synthetic identity indicators",
+    user: "Tony Marsh",
+    initials: "TM",
+    action: "Account creation",
+    decision: "SUSPEND" as DecisionType,
+    confidence: 96,
+    reason: "Ban evasion: device linked to banned users",
     time: "11m ago",
-    risk: 96,
+    risk: 97,
   },
   {
     id: "dec_84288",
-    user: "Amina Yusuf",
-    initials: "AY",
-    action: "Seller listing",
+    user: "Simone Park",
+    initials: "SP",
+    action: "Livestream started",
     decision: "ALLOW" as DecisionType,
     confidence: 94,
-    reason: "Established seller pattern",
+    reason: "Established creator pattern",
     time: "17m ago",
-    risk: 14,
+    risk: 12,
   },
   {
     id: "dec_84287",
-    user: "Ethan Brooks",
-    initials: "EB",
-    action: "Card change",
+    user: "Derek Lowe",
+    initials: "DL",
+    action: "Messaging · 40 DMs in 2 min",
     decision: "REVIEW" as DecisionType,
-    confidence: 88,
-    reason: "ATO behavior sequence",
+    confidence: 87,
+    reason: "Mass promo with off-platform payment links",
     time: "24m ago",
-    risk: 82,
+    risk: 79,
   },
 ];
 
@@ -66,59 +81,66 @@ export const metrics = [
     tone: "blue",
   },
   {
-    label: "High risk events",
+    label: "Active restrictions",
     value: "1,284",
-    detail: "5.2% of decisions",
+    detail: "312 messaging · 96 live",
     tone: "red",
   },
   {
-    label: "Pending reviews",
+    label: "Reports in queue",
     value: "38",
     detail: "12 nearing SLA",
     tone: "amber",
   },
   {
-    label: "Policy changes",
-    value: "4",
+    label: "Ban evasion caught",
+    value: "57",
     detail: "Last 24 hours",
     tone: "violet",
   },
   {
-    label: "Vendor health",
+    label: "Signal health",
     value: "99.92%",
-    detail: "5 sources online",
+    detail: "6 sources online",
     tone: "green",
   },
 ];
 
 export const vendors = [
   {
-    name: "Fingerprint",
-    type: "Device intelligence",
+    name: "Hive",
+    type: "Content moderation",
     status: "Healthy",
-    latency: "82ms",
-    events: "8.4k",
+    latency: "138ms",
+    events: "31.2k",
+  },
+  {
+    name: "Stream",
+    type: "Messaging",
+    status: "Healthy",
+    latency: "64ms",
+    events: "48.6k",
+  },
+  {
+    name: "Mux",
+    type: "Video & livestream",
+    status: "Warning",
+    latency: "290ms",
+    events: "3.9k",
   },
   {
     name: "Persona",
-    type: "Identity verification",
+    type: "Age & identity verification",
     status: "Healthy",
     latency: "146ms",
     events: "2.1k",
   },
   {
-    name: "Stripe Radar",
-    type: "Payment risk",
-    status: "Warning",
-    latency: "310ms",
-    events: "6.8k",
-  },
-  {
-    name: "Sift",
-    type: "Fraud intelligence",
+    name: "Fingerprint",
+    type: "Device intelligence",
     status: "Healthy",
-    latency: "121ms",
-    events: "4.2k",
+    latency: "82ms",
+    events: "8.4k",
   },
   {
     name: "Internal ML",
@@ -131,23 +153,37 @@ export const vendors = [
 
 export const policies = [
   {
-    slug: "high-value-withdrawal",
-    name: "High Value Withdrawal",
+    slug: "harassment-escalation",
+    name: "Harassment Escalation",
     description:
-      "Escalates large withdrawals when device and behavioral risk are correlated.",
-    owner: "Payments Risk",
+      "Restricts messaging when an account draws repeated harassment reports against the same creator.",
+    owner: "Trust & Safety",
     status: "Active",
     version: "v3.4",
     updated: "2 hours ago",
     rules: 6,
     decisions: "1,241",
     impact: "3.8%",
+    logic: {
+      when: "report.created",
+      conditions: [
+        "reports.harassment_24h >= 2",
+        "classifier.harassment > 0.85",
+        "target.creator_id = same",
+      ],
+      then: "restrict_messaging",
+    },
+    contexts: [
+      ["Report context", "Volume, reporter diversity and target"],
+      ["Content context", "Classifier scores on reported messages"],
+      ["Account context", "History, linked accounts and prior actions"],
+    ],
   },
   {
-    slug: "account-takeover",
-    name: "Account Takeover Prevention",
+    slug: "ban-evasion",
+    name: "Ban Evasion",
     description:
-      "Detects credential, device, and location changes associated with takeover.",
+      "Suspends new accounts that share device, payment or identity fingerprints with banned users.",
     owner: "Identity & Access",
     status: "Active",
     version: "v5.1",
@@ -155,306 +191,445 @@ export const policies = [
     rules: 11,
     decisions: "3,804",
     impact: "1.9%",
+    logic: {
+      when: "account.created",
+      conditions: [
+        "device.linked_banned_accounts > 0",
+        "payment.fingerprint_matches_banned = true",
+        "risk.score > 90",
+      ],
+      then: "suspend",
+    },
+    contexts: [
+      ["Device context", "Device and network links to banned users"],
+      ["Payment context", "Card and payout fingerprint reuse"],
+      ["Identity context", "Name, email and username patterns"],
+    ],
   },
   {
-    slug: "new-seller-verification",
-    name: "New Seller Verification",
+    slug: "creator-verification",
+    name: "Creator Age & Identity Verification",
     description:
-      "Applies progressive identity checks to new and high-velocity sellers.",
-    owner: "Marketplace Risk",
+      "Requires age and identity checks before creators can publish, go live or receive payouts.",
+    owner: "Creator Safety",
     status: "Active",
     version: "v2.8",
-    updated: "Jul 16",
+    updated: "Nov 16",
     rules: 8,
     decisions: "2,109",
     impact: "5.2%",
+    logic: {
+      when: "creator.applied",
+      conditions: [
+        "identity.age_verified = true",
+        "selfie.match > 0.95",
+        "risk.score < 20",
+      ],
+      then: "allow",
+    },
+    contexts: [
+      ["Age context", "Document age and liveness check"],
+      ["Identity context", "ID, selfie and payout name match"],
+      ["Device context", "History and linked entities"],
+    ],
   },
   {
-    slug: "suspicious-messaging",
-    name: "Suspicious Messaging",
+    slug: "promo-spam",
+    name: "Promo & Off-Platform Solicitation",
     description:
-      "Routes coercion, off-platform payment, and abuse patterns to moderation.",
+      "Rate-limits mass DMs and routes off-platform payment links to review.",
     owner: "Trust & Safety",
     status: "Monitor",
     version: "v1.9",
-    updated: "Jul 12",
+    updated: "Nov 12",
     rules: 14,
     decisions: "862",
     impact: "0.7%",
+    logic: {
+      when: "message.sent",
+      conditions: [
+        "messages.sent_2m > 25",
+        "links.off_platform > 10",
+        "device.age_hours < 24",
+      ],
+      then: "require_review",
+    },
+    contexts: [
+      ["Velocity context", "Message bursts and recipient spread"],
+      ["Link context", "Off-platform payment and promo domains"],
+      ["Session context", "New device, IP and takeover signals"],
+    ],
   },
 ];
 
-export const timeline = [
+export const timeline: TimelineEvent[] = [
   {
     title: "Account created",
-    detail: "San Francisco, US · Web",
-    time: "Feb 22 · 10:14",
+    detail: "Phoenix, US · iOS",
+    time: "May 2 · 18:20",
     state: "neutral",
   },
   {
-    title: "Identity verified",
-    detail: "Persona · Government ID + selfie",
-    time: "Feb 22 · 10:18",
+    title: "Subscribed to @sienna.rose",
+    detail: "Monthly subscription",
+    time: "Nov 20 · 22:05",
     state: "good",
   },
   {
-    title: "Payment successful",
-    detail: "$425.00 · Visa •••• 4821",
-    time: "Jul 12 · 16:42",
-    state: "good",
-  },
-  {
-    title: "New device added",
-    detail: "Chrome 126 · Windows · confidence 12%",
-    time: "Jul 18 · 09:02",
+    title: "Harassment report #1",
+    detail: "Reported by @sienna.rose · DMs",
+    time: "Dec 2 · 21:10",
     state: "risk",
   },
   {
-    title: "Password changed",
-    detail: "Recovery flow · same new device",
-    time: "Jul 18 · 09:07",
+    title: "Harassment report #2",
+    detail: "Reported by fan moderator",
+    time: "Dec 3 · 09:44",
     state: "risk",
   },
   {
-    title: "Withdrawal attempted",
-    detail: "$8,000.00 · Bank account •••• 9014",
-    time: "Jul 18 · 09:11",
+    title: "Messages flagged",
+    detail: "Hive · harassment 0.94 on 5 messages",
+    time: "Dec 3 · 09:45",
     state: "risk",
   },
   {
-    title: "Risk decision generated",
-    detail: "Review · 91% confidence · 184ms",
-    time: "Jul 18 · 09:11",
+    title: "Harassment report #3",
+    detail: "Reported by @sienna.rose · DMs",
+    time: "Dec 3 · 12:37",
+    state: "risk",
+  },
+  {
+    title: "Trust decision generated",
+    detail: "Restrict messaging · 93% confidence · 142ms",
+    time: "Dec 3 · 12:37",
     state: "decision",
   },
 ];
 
+type DecisionProfile = {
+  id: string;
+  user: string;
+  action: string;
+  detail: string;
+  target: string;
+  decision: DecisionType;
+  confidence: number;
+  risk: number;
+  latency: string;
+  explanation: string;
+  explanationDetail: string;
+  positives: string[];
+  risks: string[];
+  insight: string;
+  policy: string;
+  version: string;
+  owner: string;
+  recommendation: string;
+  recommendationDetail: string;
+  entityAge: string;
+  location: string;
+  usualLocation: string;
+  recentEvent: string;
+  logic: string[][];
+  matched: [string, string][];
+  evidence: [string, string, string, EvidenceTone][];
+  timeline: TimelineEvent[];
+};
+
 export const decisionProfiles = {
   dec_84291: {
     id: "dec_84291",
-    user: "Marcus Thompson",
-    action: "Withdrawal",
-    amount: "$8,000.00",
-    destination: "bank account •••• 9014",
-    decision: "REVIEW" as DecisionType,
-    confidence: 91,
-    risk: 87,
-    latency: "184ms",
-    explanation: "Risk increased due to multiple correlated signals.",
+    user: "Kyle Reyes",
+    action: "Messaging",
+    detail: "3 harassment reports · 24h",
+    target: "creator @sienna.rose",
+    decision: "RESTRICT",
+    confidence: 93,
+    risk: 88,
+    latency: "142ms",
+    explanation:
+      "Repeated, credible harassment reports against a single creator.",
     explanationDetail:
-      "No single signal caused this review. The combination crossed the policy threshold.",
+      "Three reports from two reporters, plus classifier hits on the reported messages, crossed the escalation threshold.",
     positives: [
-      "Account age: 147 days",
-      "Identity verified",
-      "Successful payment history",
+      "Account age: 214 days",
+      "No prior enforcement",
+      "Active subscriber to 6 creators",
     ],
     risks: [
-      "New device detected",
-      "Device linked to a banned account",
-      "Large withdrawal after password reset",
-      "Unusual login location",
+      "3 harassment reports in 24h, same creator",
+      "Hive harassment score 0.94 on 5 messages",
+      "Device linked to an account the creator blocked",
+      "DM volume 9× his baseline",
     ],
     insight:
-      "The new device was first seen 9 minutes before this withdrawal and shares an identifier with 3 blocked entities.",
-    policy: "High Value Withdrawal Protection",
+      "The creator blocked a different account 6 days ago. That account shares a device ID with this one.",
+    policy: "Harassment Escalation",
     version: "v3.4",
-    owner: "Payments Risk",
-    recommendation: "Require step-up verification",
+    owner: "Trust & Safety",
+    recommendation: "Restrict messaging to this creator",
     recommendationDetail:
-      "Hold the withdrawal and verify ownership of the newly added device. Release only if the challenge is completed.",
-    entityAge: "147 days",
-    location: "Bucharest, RO",
-    usualLocation: "San Francisco, US",
-    recentEvent: "9 min before action",
+      "Block DMs to @sienna.rose, hide the reported messages pending review, and disable paid messages for 7 days. Subscriptions stay active.",
+    entityAge: "214 days",
+    location: "Phoenix, US",
+    usualLocation: "Phoenix, US",
+    recentEvent: "3rd report 4 min ago",
+    logic: [
+      ["reports.harassment_24h", ">=", "2"],
+      ["classifier.harassment", ">", "0.85"],
+      ["target.blocked_linked_account", "=", "true"],
+      ["restrict_messaging"],
+    ],
+    matched: [
+      ["3", "reports · 24h"],
+      ["0.94", "classifier score"],
+      ["true", "linked block"],
+    ],
+    evidence: [
+      ["Hive", "Content classifier", "Harassment 0.94", "bad"],
+      ["Stream", "Message velocity", "9× baseline", "bad"],
+      ["Fingerprint", "Device", "Linked to blocked acct", "bad"],
+      ["Persona", "Identity", "Verified", "good"],
+    ],
     timeline,
   },
   dec_84290: {
     id: "dec_84290",
-    user: "Sarah Williams",
-    action: "Account creation",
-    amount: "New rider account",
-    destination: "iOS · United States",
-    decision: "ALLOW" as DecisionType,
+    user: "Maya Laurent",
+    action: "Creator application",
+    detail: "New creator account",
+    target: "Web · United States",
+    decision: "ALLOW",
     confidence: 98,
-    risk: 8,
+    risk: 7,
     latency: "132ms",
-    explanation:
-      "Identity, device, and payment signals are mutually consistent.",
+    explanation: "Age, identity, device and payout signals are consistent.",
     explanationDetail:
-      "The account passed every active onboarding policy with strong source agreement.",
+      "The application passed every active creator-onboarding policy with strong source agreement.",
     positives: [
-      "Government ID verified",
-      "Selfie match: 99.1%",
-      "Device first-party history: 3.2 years",
-      "Payment name match",
+      "Age verified 18+",
+      "ID + selfie match: 99.1%",
+      "Device history: 3.2 years",
+      "Payout name matches ID",
     ],
-    risks: ["Residential proxy detected — low confidence"],
+    risks: ["Residential proxy detected · low confidence"],
     insight:
-      "Persona, device intelligence, and the cardholder record independently resolved to the same identity.",
-    policy: "New Account Verification",
+      "Persona, device intelligence and the payout record independently resolved to the same person.",
+    policy: "Creator Age & Identity Verification",
     version: "v2.8",
-    owner: "Identity & Access",
-    recommendation: "Allow account creation",
+    owner: "Creator Safety",
+    recommendation: "Approve creator account",
     recommendationDetail:
-      "No additional friction is warranted. Continue standard post-onboarding monitoring.",
+      "Enable publishing and livestreaming. Apply standard new-creator monitoring for 30 days.",
     entityAge: "New account",
     location: "Austin, US",
     usualLocation: "Austin, US",
-    recentEvent: "ID verified 1 min ago",
+    recentEvent: "Age verified 1 min ago",
+    logic: [
+      ["identity.age_verified", "=", "true"],
+      ["selfie.match", ">", "0.95"],
+      ["risk.score", "<", "20"],
+      ["allow"],
+    ],
+    matched: [
+      ["true", "age verified"],
+      ["0.991", "selfie match"],
+      ["7", "risk score"],
+    ],
+    evidence: [
+      ["Persona", "Age & identity", "Verified 18+", "good"],
+      ["Fingerprint", "Device", "3.2 yr history", "good"],
+      ["Hive", "Profile media", "No violations", "good"],
+      ["Internal ML", "Behavior", "Low risk", "good"],
+    ],
     timeline: [
       {
-        title: "Signup started",
-        detail: "iPhone 15 Pro · iOS 18",
+        title: "Application started",
+        detail: "MacBook · Safari",
         time: "10:02",
         state: "neutral",
       },
       {
-        title: "Phone verified",
-        detail: "Carrier tenure · 4.1 years",
-        time: "10:03",
-        state: "good",
-      },
-      {
-        title: "Identity verified",
-        detail: "Persona · ID + selfie",
+        title: "Age verified",
+        detail: "Persona · ID + liveness",
         time: "10:04",
         state: "good",
       },
       {
-        title: "Payment method added",
-        detail: "Name and billing match",
+        title: "Profile media scanned",
+        detail: "Hive · no policy matches",
         time: "10:05",
+        state: "good",
+      },
+      {
+        title: "Payout account added",
+        detail: "Name matches verified ID",
+        time: "10:06",
         state: "good",
       },
       {
         title: "Trust decision generated",
         detail: "Allow · 98% confidence · 132ms",
-        time: "10:05",
+        time: "10:06",
         state: "decision",
       },
     ],
   },
   dec_84289: {
     id: "dec_84289",
-    user: "David Chen",
-    action: "Driver payout",
-    amount: "$2,450.00",
-    destination: "debit card •••• 1138",
-    decision: "BLOCK" as DecisionType,
-    confidence: 95,
-    risk: 96,
-    latency: "211ms",
-    explanation:
-      "The payout identity conflicts with the established driver profile.",
+    user: "Tony Marsh",
+    action: "Account creation",
+    detail: "New fan account",
+    target: "Android · Miami, US",
+    decision: "SUSPEND",
+    confidence: 96,
+    risk: 97,
+    latency: "118ms",
+    explanation: "This account is a likely return of a banned user.",
     explanationDetail:
-      "Multiple synthetic-identity indicators and a mismatched destination make the action unsafe.",
-    positives: ["Account age: 32 days", "18 completed trips"],
+      "Device, payment and username signals all link it to a cluster banned for harassment.",
+    positives: ["Email verified"],
     risks: [
-      "ID document reused across 4 accounts",
-      "Payout name mismatch",
-      "VoIP phone + recent SIM activation",
-      "Face match below threshold",
+      "Device matches 3 banned accounts",
+      "Card fingerprint reused from a banned account",
+      "Username pattern matches the banned cluster",
+      "Created 20 min after the last appeal was denied",
     ],
     insight:
-      "The identity document hash appeared on three previously blocked driver applications in the last 30 days.",
-    policy: "Synthetic Identity Payout Block",
-    version: "v4.2",
-    owner: "Driver Risk",
-    recommendation: "Block payout",
+      "This is the fourth account from the same device cluster in 30 days. The previous three were banned for harassing the same creator.",
+    policy: "Ban Evasion",
+    version: "v5.1",
+    owner: "Identity & Access",
+    recommendation: "Suspend and link to the banned cluster",
     recommendationDetail:
-      "Prevent funds movement, lock payout changes, and escalate the identity cluster for investigation.",
-    entityAge: "32 days",
-    location: "Phoenix, US",
-    usualLocation: "Los Angeles, US",
-    recentEvent: "Payout card changed 4 min ago",
+      "Suspend before the first message, attach to the existing ban case, and auto-deny new signups from this device cluster.",
+    entityAge: "6 min",
+    location: "Miami, US",
+    usualLocation: "Miami, US (cluster)",
+    recentEvent: "Appeal denied 20 min before signup",
+    logic: [
+      ["device.linked_banned_accounts", ">", "0"],
+      ["payment.fingerprint_matches_banned", "=", "true"],
+      ["risk.score", ">", "90"],
+      ["suspend"],
+    ],
+    matched: [
+      ["3", "banned links"],
+      ["true", "card reuse"],
+      ["97", "risk score"],
+    ],
+    evidence: [
+      ["Fingerprint", "Device", "3 banned links", "bad"],
+      ["Internal ML", "Identity cluster", "Match 0.92", "bad"],
+      ["Persona", "Identity", "Not verified", "warn"],
+      ["Stream", "Messaging", "No activity yet", "good"],
+    ],
     timeline: [
       {
-        title: "Driver application approved",
-        detail: "Provisional verification",
-        time: "Jun 16",
+        title: "Prior account banned",
+        detail: "Harassment · @sienna.rose",
+        time: "Nov 14",
+        state: "risk",
+      },
+      {
+        title: "Ban appeal denied",
+        detail: "Reviewed by T&S",
+        time: "11:01",
         state: "neutral",
       },
       {
-        title: "Payout method changed",
-        detail: "New debit card · name mismatch",
-        time: "11:18",
-        state: "risk",
-      },
-      {
-        title: "Identity cluster matched",
-        detail: "4 linked applications",
-        time: "11:19",
-        state: "risk",
-      },
-      {
-        title: "Payout requested",
-        detail: "$2,450 instant payout",
+        title: "Signup started",
+        detail: "Same device ID as banned account",
         time: "11:21",
+        state: "risk",
+      },
+      {
+        title: "Payment card added",
+        detail: "Fingerprint matches banned account",
+        time: "11:23",
         state: "risk",
       },
       {
         title: "Trust decision generated",
-        detail: "Block · 95% confidence · 211ms",
-        time: "11:21",
+        detail: "Suspend · 96% confidence · 118ms",
+        time: "11:23",
         state: "decision",
       },
     ],
   },
   dec_84288: {
     id: "dec_84288",
-    user: "Amina Yusuf",
-    action: "Seller listing",
-    amount: "Vintage camera · $640",
-    destination: "Marketplace listing",
-    decision: "ALLOW" as DecisionType,
+    user: "Simone Park",
+    action: "Livestream started",
+    detail: "Live · 1,240 viewers",
+    target: "Public livestream",
+    decision: "ALLOW",
     confidence: 94,
-    risk: 14,
+    risk: 12,
     latency: "96ms",
-    explanation: "The listing matches a long-running, low-risk seller pattern.",
+    explanation: "The stream matches a long-running, low-risk creator pattern.",
     explanationDetail:
-      "Content, pricing, device, and seller-history signals all support a legitimate action.",
+      "Creator history, verification status and device signals all support going live without friction.",
     positives: [
-      "Seller tenure: 3.4 years",
-      "412 successful sales",
-      "Listing photos are original",
-      "Price within market range",
+      "Creator tenure: 2.4 years",
+      "412 streams, no violations",
+      "Age and identity verified",
+      "Consistent streaming device",
     ],
-    risks: ["Shipping origin changed recently"],
+    risks: ["Stream title contains a promo link · low"],
     insight:
-      "The new shipping origin is 8 miles from the seller’s usual location and matches prior fulfilled orders.",
-    policy: "Established Seller Fast Path",
+      "The promo link points to the creator's own verified merch store, already allow-listed in March.",
+    policy: "Established Creator Fast Path",
     version: "v2.1",
-    owner: "Marketplace Risk",
-    recommendation: "Allow listing",
+    owner: "Creator Safety",
+    recommendation: "Allow livestream",
     recommendationDetail:
-      "Publish immediately and apply standard transaction monitoring.",
-    entityAge: "3.4 years",
+      "Go live immediately. Hive frame sampling continues for the length of the stream.",
+    entityAge: "2.4 years",
     location: "Brooklyn, US",
     usualLocation: "New York, US",
-    recentEvent: "Photo provenance passed",
+    recentEvent: "Stream started 1 min ago",
+    logic: [
+      ["creator.tenure_days", ">", "180"],
+      ["violations.90d", "=", "0"],
+      ["risk.score", "<", "25"],
+      ["allow"],
+    ],
+    matched: [
+      ["876", "tenure days"],
+      ["0", "violations · 90d"],
+      ["12", "risk score"],
+    ],
+    evidence: [
+      ["Mux", "Livestream", "Healthy ingest", "good"],
+      ["Hive", "Frame sampling", "No violations", "good"],
+      ["Persona", "Identity", "Verified 18+", "good"],
+      ["Fingerprint", "Device", "Known device", "good"],
+    ],
     timeline: [
       {
-        title: "Listing drafted",
-        detail: "Vintage rangefinder camera",
-        time: "14:32",
+        title: "Stream scheduled",
+        detail: "Announced to 9.8k subscribers",
+        time: "13:30",
         state: "neutral",
       },
       {
-        title: "Media analyzed",
-        detail: "Original images · no catalog match",
-        time: "14:33",
+        title: "Ingest connected",
+        detail: "Mux · known encoder",
+        time: "14:31",
         state: "good",
       },
       {
-        title: "Price evaluated",
-        detail: "Within 6% of market median",
-        time: "14:33",
+        title: "First frames sampled",
+        detail: "Hive · no policy matches",
+        time: "14:32",
         state: "good",
       },
       {
-        title: "Seller history joined",
-        detail: "412 sales · 0.3% dispute rate",
-        time: "14:33",
+        title: "Promo link checked",
+        detail: "Allow-listed merch domain",
+        time: "14:32",
         state: "good",
       },
       {
@@ -467,99 +642,289 @@ export const decisionProfiles = {
   },
   dec_84287: {
     id: "dec_84287",
-    user: "Ethan Brooks",
-    action: "Card change",
-    amount: "Payment method update",
-    destination: "Visa •••• 7742",
-    decision: "REVIEW" as DecisionType,
-    confidence: 88,
-    risk: 82,
+    user: "Derek Lowe",
+    action: "Messaging",
+    detail: "40 DMs in 2 min",
+    target: "Promo links to an off-platform site",
+    decision: "REVIEW",
+    confidence: 87,
+    risk: 79,
     latency: "167ms",
-    explanation: "The card change follows a classic account-takeover sequence.",
+    explanation: "The burst looks like a compromised creator account, not the creator.",
     explanationDetail:
-      "A new session changed recovery credentials before adding a high-risk payment instrument.",
+      "A new session sent near-identical messages with off-platform payment links to mostly non-subscribers.",
     positives: [
-      "Account age: 2.1 years",
-      "No prior chargebacks",
-      "Email address unchanged",
+      "Account age: 1.1 years",
+      "Verified creator",
+      "No prior enforcement",
     ],
     risks: [
-      "Impossible travel in 46 minutes",
-      "Recovery phone changed",
+      "40 near-identical DMs in 2 min",
+      "Off-platform payment link in 38 messages",
       "New device + new IP",
-      "Card linked to disputed accounts",
+      "Recipients are mostly non-subscribers",
     ],
     insight:
-      "The sequence matches 23 historical takeover cases; the linked card is the strongest risk contributor.",
-    policy: "Account Takeover Prevention",
-    version: "v5.1",
-    owner: "Identity & Access",
-    recommendation: "Challenge current session",
+      "The pattern matches 23 prior compromised-creator spam waves. The device change points to takeover rather than the creator.",
+    policy: "Promo & Off-Platform Solicitation",
+    version: "v1.9",
+    owner: "Trust & Safety",
+    recommendation: "Pause DMs and hold for review",
     recommendationDetail:
-      "Revoke the session, restore the previous recovery phone, and require trusted-device verification.",
-    entityAge: "2.1 years",
-    location: "Warsaw, PL",
+      "Pause outbound DMs, remove the 38 messages with off-platform links, and challenge the current session.",
+    entityAge: "1.1 years",
+    location: "Lagos, NG",
     usualLocation: "Chicago, US",
-    recentEvent: "Recovery phone changed 3 min ago",
+    recentEvent: "New session 6 min ago",
+    logic: [
+      ["messages.sent_2m", ">", "25"],
+      ["links.off_platform", ">", "10"],
+      ["device.age_hours", "<", "24"],
+      ["require_review"],
+    ],
+    matched: [
+      ["40", "DMs · 2 min"],
+      ["38", "off-platform links"],
+      ["0.1 hrs", "device age"],
+    ],
+    evidence: [
+      ["Stream", "Message velocity", "40 in 2 min", "bad"],
+      ["Hive", "Link classifier", "Payment link", "bad"],
+      ["Fingerprint", "Device", "New device", "warn"],
+      ["Persona", "Identity", "Verified creator", "good"],
+    ],
     timeline: [
       {
         title: "Login succeeded",
-        detail: "New Windows device · Warsaw",
+        detail: "New Windows device · Lagos",
         time: "15:41",
         state: "risk",
       },
       {
-        title: "Recovery phone changed",
-        detail: "Trusted number removed",
-        time: "15:43",
-        state: "risk",
+        title: "Payout settings viewed",
+        detail: "No changes made",
+        time: "15:42",
+        state: "neutral",
       },
       {
-        title: "New card added",
-        detail: "Linked to 2 disputed accounts",
+        title: "DM burst started",
+        detail: "40 messages · 2 min",
         time: "15:45",
         state: "risk",
       },
       {
-        title: "Card change requested",
-        detail: "Set as default payment method",
+        title: "Links classified",
+        detail: "Hive · off-platform payment",
         time: "15:46",
         state: "risk",
       },
       {
         title: "Trust decision generated",
-        detail: "Review · 88% confidence · 167ms",
+        detail: "Review · 87% confidence · 167ms",
         time: "15:46",
         state: "decision",
       },
     ],
   },
-} satisfies Record<
-  string,
+} satisfies Record<string, DecisionProfile>;
+
+export type UserStatus = "Active" | "Restricted" | "Under review" | "Suspended";
+export type CapabilityState = "Allowed" | "Limited" | "Blocked";
+
+export type PlatformUser = {
+  id: string;
+  name: string;
+  handle: string;
+  initials: string;
+  role: "Creator" | "Fan";
+  status: UserStatus;
+  risk: number;
+  openReports: number;
+  restrictions: string[];
+  joined: string;
+  location: string;
+  verified: boolean;
+  actions: string[];
+  linkedAccounts: string[];
+  capabilities: [string, CapabilityState, string][];
+};
+
+export const users: PlatformUser[] = [
   {
-    id: string;
-    user: string;
-    action: string;
-    amount: string;
-    destination: string;
-    decision: DecisionType;
-    confidence: number;
-    risk: number;
-    latency: string;
-    explanation: string;
-    explanationDetail: string;
-    positives: string[];
-    risks: string[];
-    insight: string;
-    policy: string;
-    version: string;
-    owner: string;
-    recommendation: string;
-    recommendationDetail: string;
-    entityAge: string;
-    location: string;
-    usualLocation: string;
-    recentEvent: string;
-    timeline: typeof timeline;
-  }
->;
+    id: "usr_1042",
+    name: "Kyle Reyes",
+    handle: "@kyle.r",
+    initials: "KR",
+    role: "Fan",
+    status: "Restricted",
+    risk: 88,
+    openReports: 3,
+    restrictions: ["DMs to @sienna.rose", "Paid messages"],
+    joined: "May 2, 2026",
+    location: "Phoenix, US",
+    verified: true,
+    actions: ["dec_84291"],
+    linkedAccounts: ["@kr_alt (blocked by @sienna.rose)"],
+    capabilities: [
+      ["Messaging", "Limited", "Blocked from messaging @sienna.rose"],
+      ["Paid messages", "Blocked", "Off for 7 days"],
+      ["Subscriptions", "Allowed", "Kept active"],
+      ["Comments", "Allowed", "No restrictions"],
+      ["Tipping", "Allowed", "No restrictions"],
+    ],
+  },
+  {
+    id: "usr_2210",
+    name: "Sienna Rose",
+    handle: "@sienna.rose",
+    initials: "SR",
+    role: "Creator",
+    status: "Active",
+    risk: 9,
+    openReports: 0,
+    restrictions: [],
+    joined: "Jan 9, 2025",
+    location: "Los Angeles, US",
+    verified: true,
+    actions: [],
+    linkedAccounts: [],
+    capabilities: [
+      ["Posting", "Allowed", "Verified creator"],
+      ["Livestream", "Allowed", "Verified creator"],
+      ["Messaging", "Allowed", "No restrictions"],
+      ["Payouts", "Allowed", "Identity verified"],
+    ],
+  },
+  {
+    id: "usr_3307",
+    name: "Tony Marsh",
+    handle: "@tmarsh_4",
+    initials: "TM",
+    role: "Fan",
+    status: "Suspended",
+    risk: 97,
+    openReports: 0,
+    restrictions: ["Account suspended"],
+    joined: "Dec 3, 2026",
+    location: "Miami, US",
+    verified: false,
+    actions: ["dec_84289"],
+    linkedAccounts: ["@tmarsh_3 (banned)", "@tmarsh_2 (banned)", "@tony.m (banned)"],
+    capabilities: [
+      ["Login", "Blocked", "Suspended for ban evasion"],
+      ["Messaging", "Blocked", "Suspended"],
+      ["Subscriptions", "Blocked", "Suspended"],
+      ["New signups", "Blocked", "Device cluster auto-denied"],
+    ],
+  },
+  {
+    id: "usr_1876",
+    name: "Derek Lowe",
+    handle: "@derekloweofficial",
+    initials: "DL",
+    role: "Creator",
+    status: "Under review",
+    risk: 79,
+    openReports: 1,
+    restrictions: ["Outbound DMs paused"],
+    joined: "Oct 30, 2025",
+    location: "Chicago, US",
+    verified: true,
+    actions: ["dec_84287"],
+    linkedAccounts: [],
+    capabilities: [
+      ["Messaging", "Blocked", "Outbound DMs paused pending review"],
+      ["Posting", "Allowed", "No restrictions"],
+      ["Livestream", "Limited", "Requires re-login on trusted device"],
+      ["Payouts", "Allowed", "No changes since new session"],
+    ],
+  },
+  {
+    id: "usr_2981",
+    name: "Simone Park",
+    handle: "@simonepark",
+    initials: "SP",
+    role: "Creator",
+    status: "Active",
+    risk: 12,
+    openReports: 0,
+    restrictions: [],
+    joined: "Jul 21, 2024",
+    location: "Brooklyn, US",
+    verified: true,
+    actions: ["dec_84288"],
+    linkedAccounts: [],
+    capabilities: [
+      ["Posting", "Allowed", "Verified creator"],
+      ["Livestream", "Allowed", "Fast path, 412 clean streams"],
+      ["Messaging", "Allowed", "No restrictions"],
+      ["Payouts", "Allowed", "Identity verified"],
+    ],
+  },
+  {
+    id: "usr_4410",
+    name: "Maya Laurent",
+    handle: "@mayalaurent",
+    initials: "ML",
+    role: "Creator",
+    status: "Active",
+    risk: 7,
+    openReports: 0,
+    restrictions: [],
+    joined: "Dec 3, 2026",
+    location: "Austin, US",
+    verified: true,
+    actions: ["dec_84290"],
+    linkedAccounts: [],
+    capabilities: [
+      ["Posting", "Allowed", "Approved today"],
+      ["Livestream", "Allowed", "Approved today"],
+      ["Messaging", "Allowed", "No restrictions"],
+      ["Payouts", "Limited", "Standard 7-day hold for new creators"],
+    ],
+  },
+  {
+    id: "usr_1509",
+    name: "Jordan Ellis",
+    handle: "@jellis",
+    initials: "JE",
+    role: "Fan",
+    status: "Active",
+    risk: 15,
+    openReports: 0,
+    restrictions: [],
+    joined: "Mar 14, 2025",
+    location: "Atlanta, US",
+    verified: true,
+    actions: [],
+    linkedAccounts: [],
+    capabilities: [
+      ["Messaging", "Allowed", "No restrictions"],
+      ["Paid messages", "Allowed", "No restrictions"],
+      ["Subscriptions", "Allowed", "No restrictions"],
+      ["Comments", "Allowed", "No restrictions"],
+    ],
+  },
+  {
+    id: "usr_3954",
+    name: "Priya Nair",
+    handle: "@priyanair",
+    initials: "PN",
+    role: "Creator",
+    status: "Restricted",
+    risk: 61,
+    openReports: 2,
+    restrictions: ["Promo links"],
+    joined: "Aug 2, 2025",
+    location: "Toronto, CA",
+    verified: true,
+    actions: [],
+    linkedAccounts: [],
+    capabilities: [
+      ["Posting", "Allowed", "No restrictions"],
+      ["Promo links", "Blocked", "Off-platform links removed for 14 days"],
+      ["Messaging", "Allowed", "No restrictions"],
+      ["Payouts", "Allowed", "Identity verified"],
+    ],
+  },
+];

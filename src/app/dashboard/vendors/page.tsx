@@ -13,10 +13,11 @@ import { vendors } from "@/lib/veras-dashboard-data";
 import { SectionTitle, StatusDot } from "@/components/veras-dashboard/ui";
 
 const portfolio = {
-  Fingerprint: ["Account Security", "Device intelligence", "$142k", "Oct 18, 2026", "Enterprise", "Login · Signup · Payment"],
-  Persona: ["Identity & Access", "Identity verification", "$218k", "Dec 01, 2026", "Enterprise", "Signup · Seller onboarding"],
-  "Stripe Radar": ["Payments Risk", "Payment risk", "Usage based", "Rolling", "Platform", "Card payment · Payout"],
-  Sift: ["Fraud Operations", "Fraud intelligence", "$186k", "Sep 30, 2026", "Enterprise", "Login · Payment · Content"],
+  Hive: ["Trust & Safety", "Content moderation", "$164k", "Feb 14, 2027", "Enterprise", "Messages · Media · Livestream frames"],
+  Stream: ["Platform Engineering", "Messaging", "$120k", "Mar 01, 2027", "Enterprise", "DMs · Paid messages · Group chat"],
+  Mux: ["Video Engineering", "Video & livestream", "Usage based", "Rolling", "Platform", "Uploads · Livestream"],
+  Persona: ["Creator Safety", "Age & identity verification", "$218k", "Dec 01, 2026", "Enterprise", "Creator onboarding · Payout changes"],
+  Fingerprint: ["Identity & Access", "Device intelligence", "$142k", "Jan 18, 2027", "Enterprise", "Signup · Login · Ban evasion"],
   "Internal ML": ["Risk Engineering", "First-party model", "$94k infra", "Internal", "Owned", "All decision types"],
 } as const;
 
@@ -38,10 +39,10 @@ export default function VendorsPage() {
 
       <section className="mb-6 grid gap-px overflow-hidden rounded-lg border border-[#20252e] bg-[#20252e] sm:grid-cols-2 xl:grid-cols-4">
         {[
-          ["Active vendors", "4", "Plus 1 internal model"],
-          ["Annual commitment", "$546k", "Excludes usage fees"],
-          ["Categories covered", "5 / 6", "Messaging gap identified"],
-          ["Upcoming renewal", "68 days", "Sift · Sep 30"],
+          ["Active vendors", "5", "Plus 1 internal model"],
+          ["Annual commitment", "$644k", "Excludes usage fees"],
+          ["Categories covered", "5 / 6", "Appeals gap identified"],
+          ["Upcoming renewal", "Today", "Persona · Dec 01"],
         ].map(([label, value, detail]) => (
           <div key={label} className="bg-[#0d1015] p-4">
             <p className="text-[13px] font-medium text-[#8b94a1]">{label}</p>
@@ -90,7 +91,7 @@ export default function VendorsPage() {
         <div className="panel rounded-lg p-5">
           <SectionTitle eyebrow="Coverage" title="Trust domain coverage" />
           <div className="space-y-3">{[
-            ["Identity", "Persona", "Covered"], ["Device", "Fingerprint", "Covered"], ["Payments", "Stripe Radar · Sift", "Covered"], ["Behavior", "Internal ML", "Covered"], ["Messaging", "No primary vendor", "Gap"],
+            ["Content", "Hive", "Covered"], ["Messaging", "Stream", "Covered"], ["Livestream", "Mux · Hive", "Covered"], ["Identity", "Persona", "Covered"], ["Device", "Fingerprint", "Covered"], ["Appeals", "No primary vendor", "Gap"],
           ].map(([domain, source, state]) => <div key={domain} className="flex items-center gap-3 rounded-md border border-[#252b34] bg-[#0d1116] px-3 py-3">
             <span className={`size-1.5 rounded-full ${state === "Gap" ? "bg-amber-300" : "bg-emerald-400"}`}/><span className="w-24 text-[13px] font-medium text-[#cbd0d7]">{domain}</span><span className="text-[13px] text-[#7e8794]">{source}</span><span className={`ml-auto text-[12px] ${state === "Gap" ? "text-amber-300" : "text-emerald-300"}`}>{state}</span>
           </div>)}</div>
@@ -98,8 +99,8 @@ export default function VendorsPage() {
         <div className="panel rounded-lg p-5">
           <SectionTitle eyebrow="Commercial" title="Portfolio attention" />
           <div className="space-y-4">
-            <div className="rounded-md border border-amber-300/15 bg-amber-300/[.035] p-4"><div className="flex items-center gap-2 text-[13px] font-medium text-amber-200"><CalendarClock size={14}/>Sift renewal in 68 days</div><p className="mt-2 text-[13px] leading-5 text-[#929aa6]">Review overlap with internal behavior models before renewing the current event volume.</p></div>
-            <div className="rounded-md border border-[#29313b] bg-[#0d1116] p-4"><div className="flex items-center gap-2 text-[13px] font-medium text-[#d1d6dc]"><CircleDollarSign size={14} className="text-[#8fa2ff]"/>Payment risk spend is usage based</div><p className="mt-2 text-[13px] leading-5 text-[#929aa6]">July volume is tracking 11% above forecast after the payout policy expansion.</p></div>
+            <div className="rounded-md border border-amber-300/15 bg-amber-300/[.035] p-4"><div className="flex items-center gap-2 text-[13px] font-medium text-amber-200"><CalendarClock size={14}/>Persona renewal due</div><p className="mt-2 text-[13px] leading-5 text-[#929aa6]">Creator verification volume is up 22% since September. Renegotiate tiers before renewing.</p></div>
+            <div className="rounded-md border border-[#29313b] bg-[#0d1116] p-4"><div className="flex items-center gap-2 text-[13px] font-medium text-[#d1d6dc]"><CircleDollarSign size={14} className="text-[#8fa2ff]"/>Livestream spend is usage based</div><p className="mt-2 text-[13px] leading-5 text-[#929aa6]">November live minutes are tracking 11% above forecast after the creator campaign.</p></div>
           </div>
         </div>
       </section>

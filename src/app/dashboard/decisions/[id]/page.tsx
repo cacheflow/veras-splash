@@ -14,11 +14,58 @@ import {
   ShieldAlert,
   Sparkles,
   UserCheck,
-  WalletCards,
+  MessageSquare,
+  ScanEye,
+  Video,
   X,
 } from "lucide-react";
 import { DecisionBadge, SectionTitle } from "@/components/veras-dashboard/ui";
-import { decisionProfiles } from "@/lib/veras-dashboard-data";
+import {
+  decisionProfiles,
+  type EvidenceTone,
+} from "@/lib/veras-dashboard-data";
+
+const vendorIcons: Record<string, typeof Fingerprint> = {
+  Fingerprint,
+  Persona: UserCheck,
+  Hive: ScanEye,
+  Stream: MessageSquare,
+  Mux: Video,
+  "Internal ML": Sparkles,
+};
+
+const toneClass: Record<EvidenceTone, string> = {
+  good: "text-emerald-300",
+  warn: "text-amber-300",
+  bad: "text-rose-300",
+};
+
+const outcomeButtons = [
+  [
+    "ALLOW",
+    "Allow",
+    "border-emerald-300/30 bg-emerald-300/10 font-semibold text-emerald-300",
+    "border-[#2a3039] text-emerald-300 hover:bg-emerald-400/5",
+  ],
+  [
+    "REVIEW",
+    "Review",
+    "border-amber-300/30 bg-amber-300/10 font-semibold text-amber-300",
+    "border-[#2a3039] text-amber-300 hover:bg-amber-400/5",
+  ],
+  [
+    "RESTRICT",
+    "Restrict",
+    "border-orange-300/30 bg-orange-300/10 font-semibold text-orange-300",
+    "border-[#2a3039] text-orange-300 hover:bg-orange-400/5",
+  ],
+  [
+    "SUSPEND",
+    "Suspend",
+    "border-rose-300/30 bg-rose-300/10 font-semibold text-rose-300",
+    "border-[#2a3039] text-rose-300 hover:bg-rose-400/5",
+  ],
+] as const;
 
 export default async function DecisionDetail({
   params,
@@ -29,45 +76,7 @@ export default async function DecisionDetail({
   const profile =
     decisionProfiles[id as keyof typeof decisionProfiles] ??
     decisionProfiles.dec_84291;
-  const policyLogic = (
-    {
-      dec_84291: [
-        ["withdrawal.amount", ">", "5000"],
-        ["device.age_hours", "<", "24"],
-        ["risk.score", ">", "80"],
-        ["require_review"],
-      ],
-      dec_84290: [
-        ["identity.verified", "=", "true"],
-        ["device.confidence", ">", "90"],
-        ["risk.score", "<", "20"],
-        ["allow"],
-      ],
-      dec_84289: [
-        ["identity.document_reuse", ">", "2"],
-        ["payout.name_match", "=", "false"],
-        ["risk.score", ">", "90"],
-        ["block"],
-      ],
-      dec_84288: [
-        ["seller.completed_sales", ">", "100"],
-        ["listing.media_original", "=", "true"],
-        ["risk.score", "<", "25"],
-        ["allow"],
-      ],
-      dec_84287: [
-        ["recovery.changed_minutes", "<", "10"],
-        ["payment.linked_disputes", ">", "0"],
-        ["risk.score", ">", "80"],
-        ["require_review"],
-      ],
-    } as Record<string, string[][]>
-  )[profile.id] ?? [
-    ["risk.score", ">", "80"],
-    ["signal.count", ">", "2"],
-    ["policy.active", "=", "true"],
-    ["require_review"],
-  ];
+  const policyLogic = profile.logic;
   return (
     <div>
       <Link
@@ -90,8 +99,8 @@ export default async function DecisionDetail({
           </h1>
           <p className="mt-2 text-sm text-[#8b94a1]">
             {profile.action} ·{" "}
-            <span className="font-medium text-[#d8dce2]">{profile.amount}</span>{" "}
-            · {profile.destination}
+            <span className="font-medium text-[#d8dce2]">{profile.detail}</span>{" "}
+            · {profile.target}
           </p>
         </div>
         <div className="flex gap-6">
@@ -198,11 +207,7 @@ export default async function DecisionDetail({
               </div>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2">
-              {[
-                ["$8,000", "amount", "met"],
-                ["0.2 hrs", "device age", "met"],
-                ["87", "risk score", "met"],
-              ].map(([v, l]) => (
+              {profile.matched.map(([v, l]) => (
                 <div
                   key={l}
                   className="rounded-md border border-emerald-400/10 bg-emerald-400/[.035] p-3"
@@ -261,24 +266,17 @@ export default async function DecisionDetail({
             <p className="text-[13px] leading-5 text-[#858e9b]">
               {profile.recommendationDetail}
             </p>
-            <div className="mt-5 grid grid-cols-3 gap-2">
-              <button
-                className={`rounded-md border py-2 text-[13px] text-emerald-300 ${profile.decision === "ALLOW" ? "border-emerald-300/30 bg-emerald-300/10 font-semibold" : "border-[#2a3039] hover:bg-emerald-400/5"}`}
-              >
-                Allow
-              </button>
-              <button
-                className={`rounded-md border py-2 text-[13px] text-amber-300 ${profile.decision === "REVIEW" ? "border-amber-300/30 bg-amber-300/10 font-semibold" : "border-[#2a3039]"}`}
-              >
-                Review
-              </button>
-              <button
-                className={`rounded-md border py-2 text-[13px] text-rose-300 ${profile.decision === "BLOCK" ? "border-rose-300/30 bg-rose-300/10 font-semibold" : "border-[#2a3039] hover:bg-rose-400/5"}`}
-              >
-                Block
-              </button>
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {outcomeButtons.map(([value, label, active, idle]) => (
+                <button
+                  key={value}
+                  className={`rounded-md border py-2 text-[13px] ${profile.decision === value ? active : idle}`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
-            <button className="mt-3 w-full rounded-md bg-[#6c8cff] py-2.5 text-[13px] font-semibold text-[#080a0d]">
+            <button className="mt-3 w-full rounded-md bg-[#6c8cff] py-2.5 text-[13px] font-semibold text-white">
               {profile.decision === "REVIEW"
                 ? "Create review case"
                 : "View action log"}
@@ -287,37 +285,9 @@ export default async function DecisionDetail({
           <section className="panel rounded-lg p-5">
             <SectionTitle eyebrow="Vendor signals" title="Source evidence" />
             <div className="space-y-2">
-              {[
-                [
-                  Fingerprint,
-                  "Fingerprint",
-                  "Device confidence",
-                  "High risk",
-                  "text-rose-300",
-                ],
-                [
-                  UserCheck,
-                  "Persona",
-                  "Identity",
-                  "Verified",
-                  "text-emerald-300",
-                ],
-                [
-                  WalletCards,
-                  "Stripe Radar",
-                  "Payment risk",
-                  "Medium",
-                  "text-amber-300",
-                ],
-                [
-                  Sparkles,
-                  "Internal model",
-                  "Behavior anomaly",
-                  "High",
-                  "text-rose-300",
-                ],
-              ].map(([I, n, l, v, c]) => {
-                const Icon = I as typeof Fingerprint;
+              {profile.evidence.map(([n, l, v, tone]) => {
+                const Icon = vendorIcons[n] ?? Sparkles;
+                const toneClassName = toneClass[tone];
                 return (
                   <div
                     key={String(n)}
@@ -334,7 +304,7 @@ export default async function DecisionDetail({
                         </div>
                         <div className="mt-2 flex justify-between text-[13px]">
                           <span className="text-[#68717e]">{String(l)}</span>
-                          <span className={String(c)}>{String(v)}</span>
+                          <span className={String(toneClassName)}>{String(v)}</span>
                         </div>
                       </div>
                     </div>
