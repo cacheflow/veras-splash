@@ -22,19 +22,18 @@ export default function Dashboard() {
     <div>
       <div className="mb-7 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          {/* <p className="eyebrow mb-2">Trust operations</p> */}
           <h1 className="text-2xl font-semibold tracking-[-.035em] sm:text-[28px]">
             Decisions
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-[#7d8592]">
-            A real-time view of every allow, review, and block—connected to the
+            A real-time view of every allow, review, restriction and suspension, connected to the
             evidence that produced it.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="flex items-center gap-2 rounded-md border border-[#242a33] bg-[#0d1015] px-3 py-2 text-[13px] text-[#9ba2ad]">
+          <span className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-[#242a33] bg-[#0d1015] px-3 py-2 text-[13px] text-[#9ba2ad]">
             <span className="size-1.5 rounded-full bg-emerald-400 pulse-dot" />
-            Live · Production
+            Live · Demo tenant
           </span>
           <button className="grid size-8 place-items-center rounded-md border border-[#242a33] bg-[#0d1015] text-[#7d8694]">
             <RefreshCw size={14} />
@@ -42,9 +41,12 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <section className="mb-6 grid gap-px overflow-hidden rounded-lg border border-[#20252e] bg-[#20252e] sm:grid-cols-2 xl:grid-cols-5">
-        {metrics.map((m) => (
-          <div key={m.label} className="bg-[#0d1015] p-4">
+      <section className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#20252e] bg-[#20252e] xl:grid-cols-5">
+        {metrics.map((m, i) => (
+          <div
+            key={m.label}
+            className={`bg-[#0d1015] p-4 ${i === metrics.length - 1 ? "col-span-2 xl:col-span-1" : ""}`}
+          >
             <div className="flex items-center justify-between">
               <p className="text-[13px] font-medium text-[#7f8794]">
                 {m.label}
@@ -69,20 +71,56 @@ export default function Dashboard() {
             detail="Normalized across policies, vendors, and internal signals"
           />
           <div className="-mt-2 flex gap-2 sm:mt-0">
-            <button className="flex items-center gap-1.5 rounded-md border border-[#272d36] px-2.5 py-1.5 text-[13px] text-[#9199a5]">
+            <button className="flex items-center gap-1.5 rounded-md border border-[#272d36] px-2.5 py-1.5 text-[13px] text-white">
               <Filter size={12} />
               Filter
             </button>
             <Link
               href="/dashboard/decisions/dec_84291"
-              className="flex items-center gap-1.5 rounded-md bg-[#6c8cff] px-3 py-1.5 text-[13px] font-semibold text-[#080a0d]"
+              className="flex items-center gap-1.5 rounded-md bg-[#6c8cff] px-3 py-1.5 text-[13px] font-semibold text-white"
             >
               Open decision
               <ArrowRight size={12} />
             </Link>
           </div>
         </div>
-        <div className="overflow-x-auto">
+        <ul className="divide-y divide-[#1c2129] md:hidden">
+          {decisions.map((d) => (
+            <li key={d.id}>
+              <Link
+                href={`/dashboard/decisions/${d.id}`}
+                className="block px-4 py-4 active:bg-[#6c8cff]/[.06]"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full border border-[#2c3441] bg-[#171c25] text-[13px] font-semibold text-[#aeb8c9]">
+                      {d.initials}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[14px] font-medium text-[#e2e5e9]">
+                        {d.user}
+                      </span>
+                      <span className="block truncate text-[13px] text-[#8b94a1]">
+                        {d.action}
+                      </span>
+                    </span>
+                  </div>
+                  <DecisionBadge value={d.decision} />
+                </div>
+                <p className="mt-2.5 text-[13px] leading-5 text-[#a5acb6]">
+                  {d.reason}
+                </p>
+                <div className="mt-2.5 flex items-center justify-between gap-3">
+                  <RiskScore value={d.risk} />
+                  <span className="font-mono text-[12px] text-[#7a8491]">
+                    {d.confidence}% · {d.time}
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[920px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[#20252e] bg-white/[.012] text-[13px] uppercase tracking-[.08em] text-[#626b78]">
@@ -160,7 +198,7 @@ export default function Dashboard() {
               <Radio size={18} className="mx-auto mb-2 text-[#8196f8]" />
               <p className="text-[13px] font-medium">Signals</p>
               <p className="mt-1 text-[13px] text-[#69727f]">
-                Identity · Device · Payment
+                Reports · Content · Device
               </p>
             </div>
             <ArrowRight
@@ -185,7 +223,7 @@ export default function Dashboard() {
               />
               <p className="text-[13px] font-medium">Action</p>
               <p className="mt-1 text-[13px] text-[#69727f]">
-                Allow · Review · Block
+                Restrict · Remove · Suspend
               </p>
             </div>
           </div>

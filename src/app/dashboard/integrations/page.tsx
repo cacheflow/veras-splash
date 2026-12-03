@@ -1,5 +1,8 @@
 import {
   Activity,
+  MessageSquare,
+  ScanEye,
+  Video,
   ArrowUpRight,
   Clock3,
   PlugZap,
@@ -15,34 +18,43 @@ import { SectionTitle, StatusDot } from "@/components/veras-dashboard/ui";
 const vendorLogos: Partial<Record<string, string>> = {
   Fingerprint: "/images/fingerprint-logo.jpeg",
   Persona: "/images/persona-logo.jpeg",
-  "Stripe Radar": "/images/stripe-logo.png",
-  Sift: "/images/sift-science-logo.png",
+};
+
+const vendorIcons: Partial<Record<string, typeof ShieldCheck>> = {
+  Hive: ScanEye,
+  Stream: MessageSquare,
+  Mux: Video,
 };
 
 const vendorDetails = {
-  Fingerprint: {
-    coverage: "98.7%",
-    signals: ["Device ID", "Bot detection", "IP risk"],
-    lastEvent: "12 sec ago",
+  Hive: {
+    coverage: "99.4%",
+    signals: ["Harassment", "Nudity & CSAM hash", "Link classifier"],
+    lastEvent: "4 sec ago",
+  },
+  Stream: {
+    coverage: "100%",
+    signals: ["Message velocity", "Blocks & mutes", "Recipient spread"],
+    lastEvent: "1 sec ago",
+  },
+  Mux: {
+    coverage: "97.1%",
+    signals: ["Live sessions", "Ingest device", "Frame samples"],
+    lastEvent: "9 sec ago",
   },
   Persona: {
     coverage: "94.2%",
-    signals: ["Government ID", "Selfie match", "KYC status"],
+    signals: ["Age verification", "Selfie match", "ID reuse"],
     lastEvent: "38 sec ago",
   },
-  "Stripe Radar": {
-    coverage: "99.1%",
-    signals: ["Payment risk", "Card network", "Dispute history"],
-    lastEvent: "8 sec ago",
-  },
-  Sift: {
-    coverage: "91.8%",
-    signals: ["Fraud score", "Account links", "Content abuse"],
-    lastEvent: "21 sec ago",
+  Fingerprint: {
+    coverage: "98.7%",
+    signals: ["Device ID", "Banned-device links", "IP risk"],
+    lastEvent: "12 sec ago",
   },
   "Internal ML": {
     coverage: "100%",
-    signals: ["Behavior anomaly", "Entity risk", "Velocity"],
+    signals: ["Behavior anomaly", "Identity clusters", "Velocity"],
     lastEvent: "2 sec ago",
   },
 } as const;
@@ -61,15 +73,15 @@ export default function IntegrationsPage() {
             every trust decision.
           </p>
         </div>
-        <button className="flex items-center justify-center gap-2 rounded-md bg-[#6c8cff] px-3 py-2.5 text-[13px] font-semibold text-[#080a0d]">
+        <button className="flex items-center justify-center gap-2 rounded-md bg-[#6c8cff] px-3 py-2.5 text-[13px] font-semibold text-white">
           <PlugZap size={15} />
           Add integration
         </button>
       </div>
 
-      <section className="mb-6 grid gap-px overflow-hidden rounded-lg border border-[#20252e] bg-[#20252e] sm:grid-cols-2 xl:grid-cols-4">
+      <section className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#20252e] bg-[#20252e] xl:grid-cols-4">
         {[
-          ["Connected sources", "5", "All configured"],
+          ["Connected sources", "6", "All configured"],
           ["Events today", "46.3k", "+7.4% vs yesterday"],
           ["Median latency", "168ms", "Across all sources"],
           ["Signal coverage", "96.8%", "Of evaluated decisions"],
@@ -121,9 +133,15 @@ export default function IntegrationsPage() {
                       <Image
                         src={logo}
                         alt={`${vendor.name} logo`}
+                        width={36}
+                        height={36}
                         className="size-full object-cover"
-                        sizes="36px"
                       />
+                    ) : vendorIcons[vendor.name] ? (
+                      (() => {
+                        const VendorIcon = vendorIcons[vendor.name]!;
+                        return <VendorIcon size={18} />;
+                      })()
                     ) : isDegraded ? (
                       <TriangleAlert size={18} />
                     ) : (
@@ -131,7 +149,7 @@ export default function IntegrationsPage() {
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                       <div>
                         <h2 className="text-[15px] font-semibold">
                           {vendor.name}

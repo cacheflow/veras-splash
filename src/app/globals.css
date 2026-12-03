@@ -1843,9 +1843,12 @@ strong {
   font-weight: var(--ifm-font-weight-bold);
 }
 
-a {
-  color: var(--ifm-link-color);
-  text-decoration: var(--ifm-link-decoration);
+/* Layered so Tailwind text-color utilities on links (e.g. "Open decision") win. */
+@layer base {
+  a {
+    color: var(--ifm-link-color);
+    text-decoration: var(--ifm-link-decoration);
+  }
 }
 
 .button:hover,
@@ -1855,8 +1858,11 @@ a:not([href]) {
   text-decoration: none;
 }
 
-p {
-  margin: 0 0 var(--ifm-paragraph-margin-bottom);
+/* Layered so Tailwind margin utilities on paragraphs win. */
+@layer base {
+  p {
+    margin: 0 0 var(--ifm-paragraph-margin-bottom);
+  }
 }
 
 blockquote {
@@ -4301,9 +4307,4 @@ pre {
     opacity: 1;
     transform: none;
   }
-}
-
-
-.rounded {
-  border-radius: 50%;
 }

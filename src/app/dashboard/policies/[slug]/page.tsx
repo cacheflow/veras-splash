@@ -1,7 +1,15 @@
 import Link from "next/link";
-import { ArrowLeft, Check, Copy, GitBranch, History } from "lucide-react";
+import {
+  ArrowLeft,
+  GitBranch,
+} from "lucide-react";
 import { policies } from "@/lib/veras-dashboard-data";
 import { SectionTitle, StatusDot } from "@/components/veras-dashboard/ui";
+
+function previousVersion(version: string, steps: number) {
+  const [major, minor] = version.replace("v", "").split(".").map(Number);
+  return `v${major}.${Math.max(minor - steps, 0)}`;
+}
 
 export default async function PolicyDetail({
   params,
@@ -31,7 +39,7 @@ export default async function PolicyDetail({
             {p.description}
           </p>
         </div>
-        <button className="rounded-md bg-[#6c8cff] px-4 py-2 text-[13px] font-semibold text-[#080a0d]">
+        <button className="rounded-md bg-[#6c8cff] px-4 py-2 text-[13px] font-semibold text-white">
           Edit policy
         </button>
       </div>
@@ -44,40 +52,31 @@ export default async function PolicyDetail({
               <span className="text-[#bdc5d0]">event.type</span>{" "}
               <span className="text-[#7084dd]">=</span>{" "}
               <span className="text-amber-300">
-                &quot;withdrawal.attempted&quot;
+                &quot;{p.logic.when}&quot;
               </span>
             </p>
-            <p>
-              <span className="text-violet-300">IF</span> amount &gt; 5000{" "}
-              <span className="text-[#515b69]">AND</span> device.age_hours &lt;
-              24
-            </p>
-            <p>
-              <span className="text-violet-300">AND</span> aggregate.risk_score
-              &gt; 80
-            </p>
+            {p.logic.conditions.map((condition, index) => (
+              <p key={condition}>
+                <span className="text-violet-300">
+                  {index === 0 ? "IF" : "AND"}
+                </span>{" "}
+                <span className="text-[#bdc5d0]">{condition}</span>
+              </p>
+            ))}
             <p>
               <span className="text-violet-300">THEN</span>{" "}
-              <span className="text-emerald-300">require_review</span>
+              <span className="text-emerald-300">{p.logic.then}</span>
             </p>
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            {["Payment context", "Device context", "Aggregate risk"].map(
-              (x, i) => (
-                <div key={x} className="rounded-md border border-[#252b34] p-4">
-                  <p className="text-[13px] font-medium">{x}</p>
-                  <p className="mt-2 text-[13px] leading-4 text-[#69727f]">
-                    {
-                      [
-                        "Amount and destination risk",
-                        "Age and linked entity count",
-                        "Weighted vendor consensus",
-                      ][i]
-                    }
-                  </p>
-                </div>
-              ),
-            )}
+            {p.contexts.map(([title, detail]) => (
+              <div key={title} className="rounded-md border border-[#252b34] p-4">
+                <p className="text-[13px] font-medium">{title}</p>
+                <p className="mt-2 text-[13px] leading-4 text-[#69727f]">
+                  {detail}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
         <aside className="space-y-5">
@@ -101,9 +100,9 @@ export default async function PolicyDetail({
             <SectionTitle eyebrow="Deployment" title="Version history" />
             <div className="space-y-3">
               {[
-                ["v3.4", "Current", "2 hours ago"],
-                ["v3.3", "Replaced", "Jul 10"],
-                ["v3.2", "Replaced", "Jun 28"],
+                [p.version, "Current", p.updated],
+                [previousVersion(p.version, 1), "Replaced", "Nov 10"],
+                [previousVersion(p.version, 2), "Replaced", "Oct 28"],
               ].map(([v, s, t]) => (
                 <div key={v} className="flex items-center gap-3 text-[13px]">
                   <GitBranch size={13} className="text-[#6e7bc0]" />

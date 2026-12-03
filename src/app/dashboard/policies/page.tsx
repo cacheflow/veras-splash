@@ -24,7 +24,7 @@ export default function Policies() {
             actions.
           </p>
         </div>
-        <button className="flex items-center justify-center gap-2 rounded-md bg-[#6c8cff] px-3 py-2 text-[13px] font-semibold text-[#080a0d]">
+        <button disabled={true} className="flex opacity-50 items-center justify-center gap-2 rounded-md bg-[#6c8cff] px-3 py-2 text-[13px] font-semibold text-white">
           <Plus size={14} />
           New policy
         </button>
@@ -51,7 +51,7 @@ export default function Policies() {
                 <FileSliders size={17} />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                   <h2 className="text-[16px] font-semibold tracking-[-.02em]">
                     {p.name}
                   </h2>
@@ -62,7 +62,7 @@ export default function Policies() {
                 </p>
               </div>
             </div>
-            <div className="mt-5 grid grid-cols-4 gap-3 border-y border-[#222831] py-4">
+            <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[#222831] py-4 sm:grid-cols-4 lg:grid-cols-2 2xl:grid-cols-4">
               <div>
                 <p className="eyebrow">Version</p>
                 <p className="mt-2 text-[13px] font-semibold text-[#f0f2f5]">{p.version}</p>

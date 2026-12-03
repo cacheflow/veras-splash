@@ -3,13 +3,20 @@ import withFlowbiteReact from "flowbite-react/plugin/nextjs";
 
 
 const nextConfig: NextConfig = {
+  // Hide the Next.js dev-tools badge; it covers the tenant switcher in the dashboard.
+  devIndicators: false,
   typescript: {
     ignoreBuildErrors: true,
   },
-   eslint: {
-    ignoreDuringBuilds: true,
+  turbopack: {
+    root: __dirname,
+    rules: {
+      "*.svg": {
+        loaders: ["@svgr/webpack"],
+        as: "*.js",
+      },
+    },
   },
-  /* config options here */
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/,

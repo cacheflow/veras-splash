@@ -15,10 +15,37 @@
   color: var(--foreground);
 }
 
-.veras-dashboard *,
-.veras-dashboard *::before,
-.veras-dashboard *::after {
-  box-sizing: border-box;
+/* Layered so Tailwind border-color utilities (e.g. border-orange-400/20) win. */
+@layer base {
+  .veras-dashboard *,
+  .veras-dashboard *::before,
+  .veras-dashboard *::after {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+
+  /* Dashboard spacing comes from Tailwind utilities, not the docs-theme paragraph margin. */
+  .veras-dashboard p {
+    margin: 0;
+  }
+
+  /* Let grid columns shrink on small phones / large text instead of pushing the page wide. */
+  .veras-dashboard .grid > * {
+    min-width: 0;
+  }
+
+  /* Long rule expressions and IDs wrap rather than overflow. */
+  .veras-dashboard .font-mono {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* globals.css carries unlayered docs-theme table borders; keep dashboard tables on --border. */
+.veras-dashboard table,
+.veras-dashboard thead,
+.veras-dashboard tr,
+.veras-dashboard th,
+.veras-dashboard td {
   border-color: var(--border);
 }
 

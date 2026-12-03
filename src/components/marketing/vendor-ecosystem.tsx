@@ -37,7 +37,6 @@ export function VendorEcosystem() {
       <h2 id="ecosystem-heading" className="max-w-3xl text-balance text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl md:text-5xl">Keep the tools you trust. Make them work together.</h2>
       <p className="mt-5 max-w-3xl text-base leading-7 text-neutral-400 sm:text-lg">Veras connects moderation tools, messaging services, video infrastructure, identity providers and internal systems, helping your team coordinate safety decisions and enforcement without replacing its existing tools.</p>
       <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-8">
-        <p className="mb-8 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-500">Illustrative ecosystem · not an integration availability list</p>
         <div className="grid items-center gap-5 lg:grid-cols-[1fr_auto_1fr_auto_1fr]">
           <VendorGroup items={vendors.slice(0, 4)} />
           <div aria-hidden="true" className="flex justify-center text-indigo-400"><ArrowLeftRight className="hidden size-6 lg:block" /><ArrowDownUp className="size-6 lg:hidden" /></div>
