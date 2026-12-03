@@ -3,7 +3,7 @@ import { AppShell } from "@/components/veras-dashboard/app-shell";
 import "./dashboard.css";
 
 export const metadata: Metadata = {
-  title: "Veras",
+  title: "Veras ",
   description: "Explainable trust decisions across every risk signal.",
 };
 

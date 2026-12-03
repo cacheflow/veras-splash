@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { ArrowLeft, Check, Copy, GitBranch, History } from "lucide-react";
+import {
+  ArrowLeft,
+  GitBranch,
+} from "lucide-react";
 import { policies } from "@/lib/veras-dashboard-data";
 import { SectionTitle, StatusDot } from "@/components/veras-dashboard/ui";
 

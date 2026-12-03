@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
-  CircleAlert,
   Clock3,
   Copy,
   ExternalLink,
@@ -17,7 +16,6 @@ import {
   MessageSquare,
   ScanEye,
   Video,
-  X,
 } from "lucide-react";
 import { DecisionBadge, SectionTitle } from "@/components/veras-dashboard/ui";
 import {

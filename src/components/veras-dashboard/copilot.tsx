@@ -4,13 +4,10 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bot,
-  CircleAlert,
   Clock3,
-  CornerDownLeft,
   Search,
   Send,
   Sparkles,
-  User,
 } from "lucide-react";
 
 const questions = [

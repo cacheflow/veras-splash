@@ -6,7 +6,6 @@ import {
   Activity,
   Bell,
   Bot,
-  Boxes,
   ChevronDown,
   CircleHelp,
   FileSliders,
