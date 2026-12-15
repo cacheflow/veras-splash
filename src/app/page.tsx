@@ -6,12 +6,12 @@ import { VendorEcosystem } from "@/components/marketing/vendor-ecosystem";
 import {
   ArrowRight,
   ChevronRight,
-  Store,
+  ImageOff,
   Menu,
-  MessageSquare,
+  MessageSquareWarning,
   PencilLine,
-  Upload,
-  UserRoundCog,
+  ShieldUser,
+  ShoppingBag,
   X,
 } from "lucide-react";
 
@@ -22,10 +22,10 @@ const decisions = [
 ];
 const signals = ["Moderation tools", "Messaging services", "Video infrastructure", "Identity providers", "Support systems", "Internal services"];
 const useCases = [
-  ["Content safety", "Coordinate content reviews, removals and publishing restrictions.", Upload],
-  ["Account safety", "Manage account violations, suspensions and reinstatements.", UserRoundCog],
-  ["Behavioral safety", "Respond to harassment, spam and unwanted interactions.", MessageSquare],
-  ["Marketplace safety", "Enforce policies governing listings, promotions and commercial activity.", Store],
+  ["Content safety", "Coordinate content reviews, removals and publishing restrictions.", ImageOff],
+  ["Account safety", "Manage account violations, suspensions and reinstatements.", ShieldUser],
+  ["Behavioral safety", "Respond to harassment, spam and unwanted interactions.", MessageSquareWarning],
+  ["Marketplace safety", "Enforce policies governing listings, promotions and commercial activity.", ShoppingBag],
 ] as const;
 
 function Logo() {
@@ -45,7 +45,7 @@ function Logo() {
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
     <p className="mb-4 flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-indigo-400">
-      <span className="h-px w-5 bg-indigo-400/50" />
+      <span className="h-px w-5 bg-current opacity-40" />
       {children}
     </p>
   );
@@ -80,24 +80,25 @@ function ProductVisual() {
       <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b0c10]/95 shadow-2xl shadow-black/50">
         <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4 sm:px-6">
           <div>
-            <p className="text-sm font-semibold text-white">Policy violation #4829</p>
-            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-500">
+            <p className="mb-0 text-sm font-semibold text-white">Policy violation #4829</p>
+            <p className="mt-1 mb-0 font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-500">
               Illustrative enforcement workflow
             </p>
           </div>
-          <span className="flex items-center gap-2 rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-2.5 py-1 font-mono text-[9px] uppercase tracking-wider text-emerald-300">
-            <span className="size-1.5 rounded-full bg-emerald-400" /> Example
+          <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 font-mono text-[10px] font-semibold uppercase leading-none tracking-[0.12em] text-emerald-800">
+            <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+            Example
           </span>
         </div>
         <div className="divide-y divide-white/[0.055] px-3 py-2 sm:px-4">
           {decisions.map(([action, decision, tone]) => (
             <div
               key={action}
-              className="flex items-center justify-between px-2 py-3.5 sm:px-3"
+              className="flex items-center justify-between px-2 py-3.5"
             >
               <span className="text-sm text-neutral-300">{action}</span>
               <span
-                className={`min-w-20 rounded-md border px-2.5 py-1 text-center font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${tone === "allow" ? "border-emerald-400/15 bg-emerald-400/[0.06] text-emerald-300" : tone === "verify" ? "border-indigo-400/20 bg-indigo-400/[0.08] text-indigo-300" : "border-amber-400/20 bg-amber-400/[0.07] text-amber-300"}`}
+                className={`inline-flex h-6 w-24 items-center justify-center rounded-full border font-mono leading-none text-[10px] font-semibold uppercase tracking-[0.12em] ${tone === "allow" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : tone === "verify" ? "border-sky-200 bg-sky-50 text-sky-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}
               >
                 {decision}
               </span>
@@ -125,26 +126,26 @@ export default function Home() {
         <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
           <Logo />
           <nav className="hidden items-center gap-7 text-sm text-neutral-400 md:flex">
-            <a href="#how-it-works" className="hover:text-white">
+            <a href="#how-it-works" className="veras-nav-link">
               How it works
             </a>
-            <a href="#use-cases" className="hover:text-white">
+            <a href="#use-cases" className="veras-nav-link">
               Use cases
             </a>
-            <a href="#integrations" className="hover:text-white">Integrations</a>
-            <a href="/dashboard" className="hover:text-white">
+            <a href="#integrations" className="veras-nav-link">Integrations</a>
+            <a href="/dashboard" className="veras-nav-link">
               Product preview
             </a>
           </nav>
           <div className="hidden items-center gap-3 md:flex">
             <a
               href="#api"
-              className="px-3 py-2 text-sm text-neutral-400 hover:text-white"
+              className="veras-nav-link px-3 py-2 text-sm"
             >
               View docs
             </a>
             <a
-              href="mailto:hello@onveras.com?subject=Veras%20demo"
+              href="mailto:lex@onveras.com?subject=Veras%20demo"
               className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-neutral-200"
             >
               Book a demo
@@ -161,7 +162,7 @@ export default function Home() {
         </div>
         {menuOpen && (
           <div className="border-t border-white/[0.06] bg-[#090a0d] px-5 py-5 md:hidden">
-            <div className="flex flex-col gap-4 text-sm text-neutral-300">
+            <div className="veras-mobile-nav flex flex-col gap-4 text-sm">
               <a href="#how-it-works" onClick={() => setMenuOpen(false)}>
                 How it works
               </a>
@@ -174,7 +175,7 @@ export default function Home() {
                 View docs
               </a>
               <a
-                href="mailto:hello@onveras.com?subject=Veras%20demo"
+                href="mailto:lex@onveras.com?subject=Veras%20demo"
                 className="rounded-lg bg-white px-4 py-2.5 text-center font-semibold text-black"
               >
                 Book a demo
@@ -187,8 +188,10 @@ export default function Home() {
       <section className="relative z-10 mx-auto grid max-w-7xl items-center gap-14 px-5 pb-24 pt-20 sm:px-8 sm:pt-28 lg:grid-cols-[1.05fr_.95fr] lg:gap-20 lg:px-10 lg:pb-32 lg:pt-36">
         <div className="max-w-3xl">
           <Eyebrow>Trust & safety for high-risk platforms</Eyebrow>
-          <h1 className="text-[2.8rem] font-semibold leading-[1.02] tracking-[-0.055em] text-white sm:text-6xl lg:text-[4.8rem]">
-            Harassment, harmful content and abuse. One coordinated response.
+          <h1 className="veras-hero-title font-semibold tracking-[-0.05em] text-white">
+            Harassment, harmful content and abuse.{" "}
+            <br className="hidden sm:block" />
+            One coordinated response.
           </h1>
           <p className="mt-7 max-w-2xl text-lg leading-8 text-neutral-400 sm:text-xl">
             Connect your existing safety tools to restrict messaging, remove content and manage account privileges across your platform.
@@ -197,17 +200,17 @@ export default function Home() {
           <p className="mt-3 text-xs leading-5 text-neutral-500">Product preview. Workflows and integrations shown are illustrative; contact us to discuss availability.</p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <a
-              href="mailto:hello@onveras.com?subject=Veras%20demo"
+              href="mailto:lex@onveras.com?subject=Veras%20demo"
               className="group inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-black hover:bg-neutral-200"
             >
               Book a demo{" "}
               <ArrowRight className="size-4 group-hover:translate-x-0.5" />
             </a>
             <a
-              href="#api"
+              href="/dashboard"
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.025] px-5 py-3 text-sm font-semibold text-white hover:bg-white/[0.05]"
             >
-              View docs <ChevronRight className="size-4" />
+              View demo <ChevronRight className="size-4" />
             </a>
           </div>
         </div>
@@ -286,9 +289,9 @@ export default function Home() {
             </p>
             <div className="mt-6 rounded-lg border border-white/[0.07] bg-[#060709] p-4 text-sm leading-7 text-neutral-300">
               <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-neutral-500">Illustrative response</p>
-              <p>Stream → Restrict messaging</p>
-              <p>Mux → Disable livestream</p>
-              <p>Internal service → Suspend marketplace access</p>
+              <p className="mb-0">Stream → Restrict messaging</p>
+              <p className="mb-0">Mux → Disable livestream</p>
+              <p className="mb-0">Internal service → Suspend marketplace access</p>
             </div>
           </div>
         </div>
@@ -319,15 +322,15 @@ export default function Home() {
             {useCases.map(([title, body, Icon]) => (
               <article
                 key={title}
-                className="rounded-xl border border-white/[0.07] bg-[#0a0b0e] p-6"
+                className="flex flex-col items-start rounded-xl border border-white/[0.07] bg-[#0a0b0e] p-6 text-left transition-colors hover:border-emerald-800/25 sm:p-7"
               >
-                <div className="grid size-9 place-items-center rounded-lg border border-indigo-400/15 bg-indigo-400/[0.06] text-indigo-300">
-                  <Icon className="size-4" />
+                <div className="veras-usecase-icon grid size-10 place-items-center rounded-lg">
+                  <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
                 </div>
-                <h3 className="mt-5 text-lg font-semibold text-white">
+                <h3 className="mt-5 text-lg font-semibold tracking-[-0.01em] text-white">
                   {title}
                 </h3>
-                <p className="mt-2 text-sm leading-6 text-neutral-400">
+                <p className="mt-2 mb-0 text-sm leading-6 text-neutral-400">
                   {body}
                 </p>
               </article>
@@ -367,7 +370,7 @@ export default function Home() {
               Tell us where enforcement breaks down. Explore how Veras could connect your tools and help your team respond consistently.
             </p>
             <a
-              href="mailto:hello@onveras.com?subject=Veras%20demo"
+              href="mailto:lex@onveras.com?subject=Veras%20demo"
               className="group mt-8 inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-black hover:bg-neutral-200"
             >
               Book a demo{" "}
