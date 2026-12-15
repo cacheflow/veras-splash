@@ -4308,3 +4308,38 @@ pre {
     transform: none;
   }
 }
+
+/* Splash: neutralize leftover unlayered Docusaurus/slick styles so Tailwind utilities apply. */
+.veras-light :is(h3, h4, p) {
+  margin: revert-layer;
+  font-size: revert-layer;
+  line-height: revert-layer;
+  text-align: revert-layer;
+}
+
+.veras-light .veras-nav-link,
+.veras-light .veras-mobile-nav a:not([class*="bg-white"]) {
+  color: #57534e;
+  transition: color 150ms ease;
+}
+.veras-light .veras-nav-link:hover,
+.veras-light .veras-mobile-nav a:not([class*="bg-white"]):hover {
+  color: #1c1917;
+}
+
+.veras-light .veras-usecase-icon {
+  border: 1px solid rgba(29, 97, 70, 0.16);
+  background: rgba(29, 97, 70, 0.06);
+  color: #1d6146;
+}
+
+/* Hero headline size (set here because the leftover h1 rule overrides Tailwind text sizes). */
+.veras-light .veras-hero-title {
+  font-size: 1.625rem;
+  line-height: 1.18;
+}
+@media (min-width: 640px) {
+  .veras-light .veras-hero-title {
+    font-size: 1.75rem;
+  }
+}
