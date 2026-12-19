@@ -10,16 +10,18 @@ const outfit = Outfit({
 
 const baseUrl = process.env.NEXT_PUBLIC_URL;
 
+const title = "Veras | AI that helps protect your platform's community.";
+const description =
+  "Trust & safety for online platforms. Veras watches account activity, investigates what's wrong, and enforces your policies—so the people on your platform feel safe coming back.";
+
 export const metadata = {
   metadataBase: new URL(baseUrl || "https://onveras.com"),
-  title: "Veras | Trust & Safety for High-Risk Platforms",
-  description:
-    "Connect your existing safety tools, coordinate enforcement, and respond consistently to content, platform and account violations.",
+  title,
+  description,
 
   openGraph: {
-    title: "Veras | Trust & Safety for High-Risk Platforms",
-    description:
-      "Connect your existing safety tools, coordinate enforcement, and respond consistently to content, platform and account violations.",
+    title,
+    description,
     url: baseUrl,
     siteName: "Veras",
     images: [
@@ -27,7 +29,7 @@ export const metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Veras — coordinated trust and safety enforcement",
+        alt: "Veras: AI that helps protect your platform's community.",
       },
     ],
     locale: "en_US",
@@ -36,9 +38,8 @@ export const metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "Veras | Trust & Safety for High-Risk Platforms",
-    description:
-      "Connect your existing safety tools, coordinate enforcement, and respond consistently to content, account and platform violations.",
+    title,
+    description,
     images: ["/opengraph-image"],
     creator: "@verasdev", // change if needed
   },

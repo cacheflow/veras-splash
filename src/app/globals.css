@@ -4333,13 +4333,70 @@ pre {
   color: #1d6146;
 }
 
-/* Hero headline size (set here because the leftover h1 rule overrides Tailwind text sizes). */
+/* Marketing headline sizes (set here because the leftover h1/h2 rules override Tailwind text sizes). */
 .veras-light .veras-hero-title {
-  font-size: 1.625rem;
+  font-size: 2.5rem;
+  line-height: 1.08;
+}
+.veras-light .veras-section-title {
+  margin: 0;
+  font-size: 1.75rem;
   line-height: 1.18;
+}
+.veras-light .veras-minor-title {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
 }
 @media (min-width: 640px) {
   .veras-light .veras-hero-title {
-    font-size: 1.75rem;
+    font-size: 3.25rem;
   }
+  .veras-light .veras-section-title {
+    font-size: 2.25rem;
+  }
+}
+
+/* Event names, policies and payloads. */
+.veras-light .veras-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.veras-light pre.veras-code {
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  border-radius: 0;
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+}
+
+/* Opaque, so the workflow connector does not show through the icon tile. */
+.veras-light .veras-step-icon {
+  background: #eef3ec;
+}
+
+/* Accessible marketing navigation; scoped away from the product preview. */
+.veras-light :is(a, button, pre):focus-visible {
+  outline: 2px solid #1d6146;
+  outline-offset: 4px;
+}
+.veras-light .veras-skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 1rem;
+  z-index: 50;
+  transform: translateY(-180%);
+  border-radius: 0.5rem;
+  background: #1d6146;
+  color: white;
+  padding: 0.75rem 1rem;
+}
+.veras-light .veras-skip-link:focus {
+  transform: translateY(0);
+}
+.veras-light section[id] { scroll-margin-top: 2rem; }
+
+.veras-light a[class*="bg-white/["]:hover {
+  background: #f4f3ef;
+  color: #1c1917;
 }
