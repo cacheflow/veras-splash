@@ -1,0 +1,92 @@
+/* One 11s loop: catch (5–30%), identify (32–58%), enforce (60–90%), reset. */
+.anim {
+  animation-duration: 11s;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-timing-function: ease-out;
+}
+
+.sig {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation-name: drawSignal;
+}
+@keyframes drawSignal {
+  0%, 4% { stroke-dashoffset: 1; opacity: 1; }
+  11% { stroke-dashoffset: 0; }
+  90% { stroke-dashoffset: 0; opacity: 1; }
+  96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+.flag { animation-name: flag; }
+@keyframes flag {
+  0%, 10% { opacity: 0; }
+  13%, 90% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+
+.link {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation-name: drawLink;
+}
+@keyframes drawLink {
+  0%, 33% { stroke-dashoffset: 1; opacity: 1; }
+  40% { stroke-dashoffset: 0; }
+  90% { stroke-dashoffset: 0; opacity: 1; }
+  96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+.linkLabel { animation-name: linkLabel; }
+@keyframes linkLabel {
+  0%, 38% { opacity: 0; }
+  42%, 90% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+
+.hull {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: hull;
+}
+@keyframes hull {
+  0%, 50% { opacity: 0; transform: scale(0.94); }
+  56%, 90% { opacity: 1; transform: scale(1); }
+  96%, 100% { opacity: 0; transform: scale(1); }
+}
+
+.pop { animation-name: pop; }
+@keyframes pop {
+  0%, 60% { opacity: 0; transform: translateY(6px); }
+  64%, 90% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; transform: translateY(0); }
+}
+
+.step {
+  color: #1c1917;
+  background: #e8f0ea;
+  border-color: rgba(29, 97, 70, 0.25);
+}
+.step1 { animation-name: step1; }
+.step2 { animation-name: step2; }
+.step3 { animation-name: step3; }
+@keyframes step1 {
+  0%, 3% { color: #a8a29e; background: transparent; border-color: #e7e5e4; }
+  5%, 30% { color: #1c1917; background: #e8f0ea; border-color: rgba(29, 97, 70, 0.25); }
+  33%, 100% { color: #a8a29e; background: transparent; border-color: #e7e5e4; }
+}
+@keyframes step2 {
+  0%, 31% { color: #a8a29e; background: transparent; border-color: #e7e5e4; }
+  34%, 57% { color: #1c1917; background: #e8f0ea; border-color: rgba(29, 97, 70, 0.25); }
+  60%, 100% { color: #a8a29e; background: transparent; border-color: #e7e5e4; }
+}
+@keyframes step3 {
+  0%, 58% { color: #a8a29e; background: transparent; border-color: #e7e5e4; }
+  61%, 92% { color: #1c1917; background: #e8f0ea; border-color: rgba(29, 97, 70, 0.25); }
+  95%, 100% { color: #a8a29e; background: transparent; border-color: #e7e5e4; }
+}
+
+/* Reduced motion: show the finished case, no movement. */
+@media (prefers-reduced-motion: reduce) {
+  .anim { animation: none !important; }
+}
