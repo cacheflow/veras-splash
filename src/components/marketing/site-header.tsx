@@ -5,9 +5,8 @@ import { Menu, X } from "lucide-react";
 import { GET_STARTED_HREF, Logo } from "./primitives";
 
 const links = [
-  ["How it works", "#platform"],
-  ["Use cases", "#agents"],
-  ["Your control", "#governance"],
+  ["Use cases", "#use-cases"],
+  ["Why Veras", "#why"],
   ["Product preview", "/dashboard"],
 ] as const;
 
@@ -30,12 +29,6 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <a
-            href="#api"
-            className="veras-nav-link hidden px-3 py-2 text-sm lg:block"
-          >
-            For developers
-          </a>
           <a
             href={GET_STARTED_HREF}
             className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-neutral-200"
@@ -66,9 +59,6 @@ export function SiteHeader() {
                 {label}
               </a>
             ))}
-            <a href="#api" onClick={closeMenu}>
-              For developers
-            </a>
             <a
               href={GET_STARTED_HREF}
               className="rounded-lg bg-white px-4 py-2.5 text-center font-semibold text-black"
